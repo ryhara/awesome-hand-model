@@ -1,0 +1,39 @@
+name: Correct or remove an entry
+description: Report a mistake (title, authors, venue, link, category, specs, ...), a broken link, or ask for an entry or image to be removed.
+title: "[Fix] "
+labels: [correction]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Model name
+      placeholder: MANO
+    validations:
+      required: true
+  - type: dropdown
+    id: request
+    attributes:
+      label: Request
+      options:
+        - Correct wrong information
+        - Fix a broken link
+        - Remove the image (rights holder)
+        - Remove the entry
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What should change
+      description: For a correction, give the field, the current value and the correct value. For a removal, give the reason.
+      placeholder: |
+        Field: specs / faces
+        Current: 1,538
+        Correct: ...
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Where the correct information can be checked (paper section / table, DOI page, code file, ...).

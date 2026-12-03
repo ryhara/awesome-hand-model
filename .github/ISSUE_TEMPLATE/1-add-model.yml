@@ -1,0 +1,108 @@
+name: Add a model
+description: Suggest a 3D hand model (or an arm / body / face model usable with one) for the list.
+title: "[Add] "
+labels: [addition]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion! Fill in what you know; the maintainers will check the paper and add the entry to `data/models.yaml`.
+        Pull requests that edit `data/models.yaml` directly are also welcome.
+  - type: input
+    id: name
+    attributes:
+      label: Model name
+      placeholder: MANO
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Paper title
+      placeholder: "Embodied Hands: Modeling and Capturing Hands and Bodies Together"
+    validations:
+      required: true
+  - type: input
+    id: authors
+    attributes:
+      label: Authors
+      placeholder: Javier Romero, Dimitrios Tzionas, Michael J. Black
+    validations:
+      required: true
+  - type: input
+    id: venue
+    attributes:
+      label: Venue and year
+      description: Short venue name; use "arXiv" for preprints.
+      placeholder: SIGGRAPH Asia 2017
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Publication type
+      options: [conference, journal, workshop, preprint, tech report]
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: How the geometry is represented.
+      options:
+        - "mesh: fixed-topology parametric mesh (PCA shape + LBS + correctives)"
+        - "neural: explicit surface deformed by a neural network"
+        - "implicit: neural field (occupancy / SDF / radiance)"
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: parts
+    attributes:
+      label: Parts covered
+      options:
+        - label: hand
+        - label: arm
+        - label: body
+        - label: face
+  - type: checkboxes
+    id: components
+    attributes:
+      label: Components modeled
+      options:
+        - label: joint (kinematic skeleton)
+        - label: mesh (outer surface geometry)
+        - label: bone
+        - label: muscle
+        - label: texture (skin appearance)
+  - type: textarea
+    id: links
+    attributes:
+      label: Links
+      description: Any of DOI, project page, arXiv and code / model download.
+      placeholder: |
+        DOI: 10.1145/3130800.3130883
+        Project: https://mano.is.tue.mpg.de/
+        arXiv: 2201.02610
+        Code: https://github.com/vchoutas/smplx
+    validations:
+      required: true
+  - type: textarea
+    id: specs
+    attributes:
+      label: Specs (optional)
+      description: Vertices, faces, joints, shape and pose dimensions. Please say where each number comes from (paper section / table, or a file in the code).
+      placeholder: |
+        vertices: 778 (model file)
+        joints: 16 (Sec. 3)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the list and the existing issues, and this model is not there yet.
+          required: true
