@@ -1,0 +1,53 @@
+<!-- AUTO-GENERATED from data/models.yaml by scripts/build.py — do not edit by hand. -->
+<!-- To change the text around the list, edit templates/README.md.tmpl. -->
+
+# Awesome Hand Model [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
+
+A curated list of **3D hand models**: parametric meshes, anatomical (bone / muscle) models, texture and appearance models, and neural / implicit hand representations — including arm, body and face models that can be used together with them.
+
+**Searchable version (filter by category, part, component, year, venue, tag): {{SITE_URL}}**
+
+{{COUNT}} models · {{TOC}}
+
+## Models
+
+{{MODELS}}
+
+## Disclaimer
+
+The entries in this list (titles, authors, venues, years, links and specs) are maintained by hand and may contain errors or be out of date. **Before citing a paper or using a model, always verify the details against the official source** (the publisher's DOI page, the arXiv page, and the model's own license). The maintainers accept no responsibility for any mistakes in this repository or for any consequences of relying on it.
+
+The images on the [web page]({{SITE_URL}}) are figures taken from the papers of the respective models and remain the property of their authors / publishers. If you would like one removed, please open an issue.
+
+## Contributing
+
+Additions and corrections are welcome — open an issue or a pull request.
+
+All models live in [`data/models.yaml`]({{REPO_URL}}/blob/main/data/models.yaml). `README.md` and the [web page]({{SITE_URL}}) are generated from it by GitHub Actions, so **edit only the YAML file**:
+
+```yaml
+- name: MANO                  # short model name
+  title: Paper Title
+  authors: [First Author, Second Author]
+  venue: SIGGRAPH Asia        # short name; use "arXiv" for preprints
+  year: 2017
+  type: journal               # conference | journal | workshop | preprint | tech report
+  category: mesh              # mesh | neural | implicit
+  parts: [hand]               # one or more of: hand | arm | body | face
+  components: [joint, mesh]   # one or more of: joint | mesh | bone | muscle | texture
+  specs: {vertices: 778, faces: 1538, joints: 16, shape: 10, pose: 45}   # optional, any subset
+  doi: 10.1145/xxxx           # optional (DOI or URL)
+  project: https://...        # optional
+  arxiv: 1201.02610           # optional (arXiv ID or URL)
+  code: https://...           # optional
+  tags: [MANO-compatible]     # optional free-form keywords
+  image: assets/mano.jpg      # optional card image for the web page
+```
+
+To preview locally:
+
+```bash
+pip install -r requirements.txt
+python scripts/build.py      # writes README.md and site/index.html
+open site/index.html
+```

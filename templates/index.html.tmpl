@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awesome Hand Model</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E✋%3C/text%3E%3C/svg%3E">
+<meta name="description" content="A curated, filterable list of 3D hand models: parametric meshes, anatomical bone and muscle models, texture models, and neural / implicit hand representations, with the arm, body and face models that go with them.">
+<script>
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+</script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #151413);
+    --surface: light-dark(#ffffff, #1f1d1b);
+    --text: light-dark(#1d1b19, #ebe8e4);
+    --muted: light-dark(#6d6862, #a29c95);
+    --border: light-dark(#e2dfda, #35322e);
+    --accent: light-dark(#0f6f78, #5cc8d2);
+    --accent-soft: light-dark(#e0f1f2, #12303a);
+    --on-accent: light-dark(#ffffff, #06181b);
+    --neg: light-dark(#d9453d, #ff5c5c);
+    --neg-text: light-dark(#b23a37, #ff7b7b);
+    --neg-soft: light-dark(#fbe9e7, #3a1e1e);
+    --conference: light-dark(#1d4fbf, #8fb0ff);
+    --journal: light-dark(#7a3bb8, #cba4f5);
+    --workshop: light-dark(#a85a08, #f0b365);
+    --preprint: light-dark(#5f5a54, #b5afa8);
+    --part-bg: light-dark(#eae6df, #2e2b28);
+    --part-fg: light-dark(#3a3632, #d9d4cd);
+    /* Components: what a model represents, one hue each. */
+    --c-joint: light-dark(#1d4fbf, #8fb0ff);
+    --c-mesh: light-dark(#0f6f78, #5cc8d2);
+    --c-bone: light-dark(#8a6a14, #e0c06a);
+    --c-muscle: light-dark(#b23a37, #ff8a85);
+    --c-texture: light-dark(#a04a86, #eba0d4);
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+
+  header { position: relative; padding: 44px 0 26px; }
+  h1 {
+    margin: 0 0 8px; padding-right: 48px;
+    font-size: clamp(1.5rem, 4.5vw, 2.1rem); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .theme {
+    position: absolute; top: 16px; right: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; padding: 0;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .theme:hover { color: var(--accent); border-color: var(--accent); }
+  .theme svg { width: 18px; height: 18px; }
+  .theme .sun, :root[data-theme="dark"] .theme .moon { display: none; }
+  :root[data-theme="dark"] .theme .sun { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .theme .sun { display: block; }
+    :root:not([data-theme]) .theme .moon { display: none; }
+  }
+  /* Back-to-top: same pill as the theme button, fixed bottom-right, shown once the hero is scrolled away. */
+  .totop {
+    position: fixed; right: 16px; bottom: 16px; z-index: 2;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; padding: 0;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+    opacity: 0; visibility: hidden; transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
+  }
+  .totop[data-show] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .totop:hover { color: var(--accent); border-color: var(--accent); }
+  .totop svg { width: 18px; height: 18px; }
+  @media (prefers-reduced-motion: reduce) { .totop { transition: none; } }
+  .hero-rule { height: 2px; background: var(--accent); opacity: 0.85; }
+  .lead { margin: 0; color: var(--muted); max-width: 62ch; }
+  .lead a { white-space: nowrap; }
+
+  .filters {
+    margin-top: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .search { display: flex; gap: 8px; }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    font: inherit;
+    color: inherit;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .search input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .facet { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; align-items: baseline; margin-top: 12px; }
+  .facet-name { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .chip {
+    padding: 3px 10px;
+    font-size: 0.88rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .chip .n { margin-left: 5px; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip[aria-pressed="true"] .n { color: inherit; opacity: 0.8; }
+  .chip.empty:not([aria-pressed="true"]) { opacity: 0.4; }
+  .clear { padding: 9px 14px; background: transparent; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
+  .clear:hover { border-color: var(--neg); color: var(--neg-text); }
+  .clear[hidden] { display: none; }
+
+  .status { margin: 18px 2px 0; color: var(--muted); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  h2 {
+    display: flex; align-items: baseline; gap: 10px;
+    margin: 28px 0 4px; padding-bottom: 6px;
+    font-size: 1.35rem; border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+  h2::before { content: ""; width: 5px; height: 14px; align-self: center; border-radius: 1px; background: var(--accent); }
+  h2 small { font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+  .section-desc { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+  ul.models { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
+  .model {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px 13px;
+    overflow: hidden;
+    /* Cards in a row share one height; the link row is pinned to the bottom edge. */
+    display: flex; flex-direction: column;
+  }
+  /* Optional teaser figure, full-bleed at the top of the card. */
+  .figure { display: block; margin: -12px -16px 12px; border-bottom: 1px solid var(--border); background: #fff; }
+  .figure img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.82rem; }
+  .venue { font-weight: 700; letter-spacing: 0.01em; color: var(--preprint); }
+  .venue.conference { color: var(--conference); }
+  .venue.journal { color: var(--journal); }
+  .venue.workshop { color: var(--workshop); }
+  .kind { color: var(--muted); }
+  /* Chips on a card:
+     category  = filled accent pill           part = filled neutral pill
+     component = outlined pill, one hue each  #tag = plain muted hashtag
+     link      = outlined button with an arrow (opens an external page) */
+  .cat, .part, .comp, .tag { padding: 0; background: none; border: 0; border-radius: 999px; line-height: 1.4; }
+  .cat, .part, .comp { padding: 1px 9px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .part, .comp { font-size: 0.8rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .cat { color: var(--accent); background: var(--accent-soft); }
+  .part { color: var(--part-fg); background: var(--part-bg); }
+  .comp { padding: 0 8px; color: var(--c); border: 1px solid var(--c); }
+  .comp.joint { --c: var(--c-joint); }
+  .comp.mesh { --c: var(--c-mesh); }
+  .comp.bone { --c: var(--c-bone); }
+  .comp.muscle { --c: var(--c-muscle); }
+  .comp.texture { --c: var(--c-texture); }
+  .cat:hover, .part:hover, .tag:hover { color: var(--accent); }
+  .comp:hover { background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .cat[aria-pressed="true"], .part[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .comp[aria-pressed="true"] { background: var(--c); color: var(--surface); }
+  .tag { font-size: 0.85rem; color: var(--muted); }
+  .tag[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+  .covers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; }
+  .covers .sep { width: 1px; height: 14px; margin: 0 3px; background: var(--border); }
+  /* The model name is the headline; the paper title sits under it. */
+  .model h3 { margin: 6px 0 0; font-size: 1.45rem; line-height: 1.2; font-weight: 750; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .title { margin: 2px 0; font-size: 0.92rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .authors { margin: 0; color: var(--muted); font-size: 0.86rem; }
+  /* Collapsed parts: per-card details, and the secondary filters ("Options"). */
+  details > summary { cursor: pointer; width: fit-content; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+  details > summary:hover { color: var(--accent); }
+  .info { margin-top: 8px; }
+  .info[open] > summary { margin-bottom: 6px; }
+  .options { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .options .badge { margin-left: 6px; padding: 0 7px; color: var(--on-accent); background: var(--accent); border-radius: 999px; font-size: 0.75rem; }
+  .specs { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 0.86rem; }
+  .spec { padding: 0 7px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; font-variant-numeric: tabular-nums; }
+  .spec b { font-weight: 650; }
+  .spec span { color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    font-size: 0.84rem; font-weight: 600;
+    text-decoration: none;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+  }
+  /* Link buttons and the BibTeX button share one box, so the row lines up. */
+  .links { align-items: center; }
+  .links a, .bib { height: 28px; line-height: 1; white-space: nowrap; }
+  .links a::after { content: "↗"; font-size: 0.75em; opacity: 0.75; }
+  .links a:hover { background: var(--accent-soft); }
+  /* BibTeX = same outline as a link button, but dashed: it copies rather than navigates. */
+  .bib {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px;
+    font-size: 0.84rem; font-weight: 600;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px dashed var(--accent);
+    border-radius: 6px;
+  }
+  .bib:hover { background: var(--accent-soft); }
+  .bib svg { width: 13px; height: 13px; flex: none; }
+  .bib[data-done] { color: var(--on-accent); background: var(--accent); border-style: solid; }
+  .none { margin: 32px 0; text-align: center; color: var(--muted); }
+
+  footer { margin: 40px 0 32px; color: var(--muted); font-size: 0.88rem; }
+  footer p { margin: 0 0 10px; }
+  .disclaimer { padding: 10px 14px; color: var(--text); background: var(--neg-soft); border-left: 3px solid var(--neg); border-radius: 6px; }
+  .disclaimer strong { color: var(--neg-text); }
+
+  @media (max-width: 560px) {
+    header { padding-top: 28px; }
+    .facet { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <header>
+      <button id="theme" class="theme" type="button" aria-label="Toggle light / dark theme" title="Toggle light / dark theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <h1>Awesome Hand Model</h1>
+      <p class="lead">3D hand models: parametric meshes, anatomical bone and muscle models, texture models, and neural / implicit representations — plus the arm, body and face models that go with them. <a href="__REPO_URL__">View on GitHub</a></p>
+    </header>
+  </div>
+  <div class="hero-rule"></div>
+</div>
+<div class="wrap">
+
+  <section class="filters" aria-label="Filters">
+    <div class="search">
+      <input id="q" type="search" placeholder="Search model, title, author, part, component, tag…" aria-label="Search models" autocomplete="off">
+      <button id="clear" class="clear" type="button" hidden>Clear filters</button>
+    </div>
+    <div id="facets"></div>
+  </section>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <main id="list"></main>
+  <noscript><p class="none">This page needs JavaScript. The full list is also available in the <a href="__REPO_URL__#overview">README</a>.</p></noscript>
+
+  <footer>
+    <p class="disclaimer"><strong>Disclaimer.</strong> Entries (including specs) and the generated BibTeX are maintained by hand and may contain errors. Before citing a paper or using a model, always verify the details against the official source (DOI page, arXiv, and the model's own license). The maintainers accept no responsibility for any mistakes in this list or for any consequences of relying on it.</p>
+    <p>Card images are figures taken from the papers of the respective models and remain the property of their authors / publishers. To have one removed, please <a href="__REPO_URL__/issues">open an issue</a>.</p>
+    <p>Missing or wrong entry? Edit <a href="__REPO_URL__/blob/main/data/models.yaml"><code>data/models.yaml</code></a> and open a pull request.</p>
+  </footer>
+</div>
+
+<button id="totop" class="totop" type="button" aria-label="Back to top" title="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+const MODELS = __MODELS__;
+const LINK_LABELS = __LINK_LABELS__;
+const CATEGORIES = __CATEGORIES__;   // key -> [section heading, description]
+const PARTS = __PARTS__;             // key -> description
+const COMPONENTS = __COMPONENTS__;   // key -> description
+const SPECS = __SPECS__;             // key -> label
+const TYPE_LABELS = { conference: "Conference", journal: "Journal", workshop: "Workshop", preprint: "Preprint", "tech report": "Tech report" };
+
+const PART_EMOJI = { hand: "✋", arm: "💪", body: "🧍", face: "🙂" };
+const cap = (v) => v.charAt(0).toUpperCase() + v.slice(1);
+const partLabel = (v) => `${PART_EMOJI[v] || ""} ${cap(v)}`.trim();
+
+const byCountThenName = (counts) => (a, b) => counts[b] - counts[a] || a.localeCompare(b);
+const inOrder = (vocab) => () => (a, b) => Object.keys(vocab).indexOf(a) - Object.keys(vocab).indexOf(b);
+const FACETS = [
+  { key: "category", name: "Category", values: (m) => [m.category], sort: inOrder(CATEGORIES), title: (v) => CATEGORIES[v][1] },
+  { key: "part", name: "Part", values: (m) => m.parts, sort: inOrder(PARTS), label: partLabel, title: (v) => PARTS[v], all: true },
+  { key: "component", name: "Component", values: (m) => m.components, sort: inOrder(COMPONENTS), label: cap, title: (v) => COMPONENTS[v], all: true },
+  // Secondary facets, folded into "Options".
+  { key: "year", name: "Year", values: (m) => [String(m.year)], sort: () => (a, b) => b - a, option: true },
+  { key: "type", name: "Type", values: (m) => [m.type], label: (v) => TYPE_LABELS[v], sort: inOrder(TYPE_LABELS), option: true },
+  { key: "venue", name: "Venue", values: (m) => [m.venue], sort: byCountThenName, option: true },
+  { key: "tag", name: "Tag", values: (m) => m.tags, sort: byCountThenName, option: true },
+  { key: "link", name: "Has", values: (m) => Object.keys(m.links), label: (v) => LINK_LABELS[v], sort: inOrder(LINK_LABELS), all: true, option: true },
+];
+
+const state = { q: "", sel: Object.fromEntries(FACETS.map((f) => [f.key, new Set()])) };
+
+MODELS.forEach((m) => {
+  m.text = [m.name, m.title, m.authors.join(" "), m.venue, m.year, TYPE_LABELS[m.type], m.category, m.parts.join(" "),
+    m.components.join(" "), m.tags.join(" ")].join(" ").toLowerCase();
+});
+
+const $ = (id) => document.getElementById(id);
+function el(tag, props = {}, children = []) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+// Within a facet, selected values are OR-ed, except Part / Component / Has, which require all of
+// them (hand + body = models covering both); facets are AND-ed.
+function matchesFacet(m, f) {
+  const sel = state.sel[f.key];
+  if (!sel.size) return true;
+  const values = f.values(m);
+  return f.all ? [...sel].every((v) => values.includes(v)) : values.some((v) => sel.has(v));
+}
+function matches(m, except) {
+  const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return terms.every((t) => m.text.includes(t)) && FACETS.every((f) => f === except || matchesFacet(m, f));
+}
+
+let optionsOpen = false;   // survives re-rendering of the facets
+function renderFacets() {
+  const root = $("facets");
+  root.replaceChildren();
+  const active = FACETS.filter((f) => f.option).reduce((n, f) => n + state.sel[f.key].size, 0);
+  const summary = el("summary", {}, ["Options"]);
+  if (active) summary.append(el("span", { className: "badge", textContent: active }));
+  const options = el("details", { className: "options", open: optionsOpen || active > 0 }, [summary]);
+  options.addEventListener("toggle", () => { optionsOpen = options.open; });
+  for (const f of FACETS) {
+    const total = {};
+    MODELS.forEach((m) => f.values(m).forEach((v) => (total[v] = (total[v] || 0) + 1)));
+    const values = Object.keys(total).sort(f.sort(total));
+    if (!values.length) continue;
+
+    // Counts reflect the other active filters, so a chip shows what selecting it would add.
+    const pool = MODELS.filter((m) => matches(m, f.all ? null : f));
+    const count = {};
+    pool.forEach((m) => f.values(m).forEach((v) => (count[v] = (count[v] || 0) + 1)));
+
+    const chips = values.map((v) => {
+      const pressed = state.sel[f.key].has(v);
+      const chip = el("button", { type: "button", className: "chip" + (count[v] ? "" : " empty") }, [
+        f.label ? f.label(v) : v,
+        el("span", { className: "n", textContent: count[v] || 0 }),
+      ]);
+      if (f.title) chip.title = f.title(v);
+      chip.setAttribute("aria-pressed", pressed);
+      chip.addEventListener("click", () => {
+        pressed ? state.sel[f.key].delete(v) : state.sel[f.key].add(v);
+        update();
+      });
+      return chip;
+    });
+    (f.option ? options : root).append(el("div", { className: "facet" }, [
+      el("div", { className: "facet-name", textContent: f.name }),
+      el("div", { className: "chips" }, chips),
+    ]));
+  }
+  root.append(options);
+}
+
+// BibTeX: conference/workshop -> @inproceedings, journal -> @article, preprint / tech report -> @misc (arXiv).
+const ascii = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+function bibtex(m) {
+  const lastName = (m.authors[0] || "anon").trim().split(/\s+/).pop();
+  const key = ascii(lastName) + m.year + ascii(m.name.split(/[\s(/&]/)[0]);
+  const arxivId = (m.links.arxiv || "").match(/arxiv\.org\/(?:abs|pdf)\/([^\s?#]+?)(?:\.pdf)?$/)?.[1];
+  const doi = (m.links.doi || "").match(/doi\.org\/(.+)$/)?.[1];
+
+  let kind, fields;
+  if (m.type === "journal") {
+    kind = "article";
+    const tog = m.venue === "SIGGRAPH" || m.venue === "SIGGRAPH Asia";
+    fields = [["journal", tog ? `ACM Transactions on Graphics (Proc. ${m.venue})` : m.venue]];
+  } else if (m.type === "preprint" || m.type === "tech report") {
+    kind = "misc";
+    fields = arxivId
+      ? [["eprint", arxivId], ["archivePrefix", "arXiv"], ["howpublished", `arXiv preprint arXiv:${arxivId}`]]
+      : [["howpublished", m.venue]];
+  } else {
+    kind = "inproceedings";
+    fields = [["booktitle", m.venue]];
+  }
+  fields = [["title", `{${m.title}}`], ["author", m.authors.join(" and ")], ...fields, ["year", String(m.year)]];
+  if (doi) fields.push(["doi", doi]);
+  else if (kind !== "misc" && arxivId) fields.push(["eprint", arxivId], ["archivePrefix", "arXiv"]);
+
+  const width = Math.max(...fields.map(([k]) => k.length));
+  const body = fields.map(([k, v]) => `  ${k.padEnd(width)} = {${v}}`).join(",\n");
+  return `@${kind}{${key},\n${body}\n}\n`;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // Fallback for non-secure contexts / older browsers.
+    const ta = el("textarea", { value: text, readOnly: true });
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.append(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+}
+
+const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+function bibButton(m) {
+  const icon = el("span");
+  icon.innerHTML = COPY_ICON;
+  const label = el("span", { textContent: "BibTeX" });
+  const btn = el("button", { type: "button", className: "bib", title: "Copy BibTeX entry (verify against the official source before citing)" }, [icon, label]);
+  let timer;
+  btn.addEventListener("click", async () => {
+    await copyText(bibtex(m));
+    btn.dataset.done = "";
+    icon.innerHTML = CHECK_ICON;
+    label.textContent = "Copied";
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      delete btn.dataset.done;
+      icon.innerHTML = COPY_ICON;
+      label.textContent = "BibTeX";
+    }, 1500);
+  });
+  return btn;
+}
+
+function toggle(key, value) {
+  const sel = state.sel[key];
+  sel.has(value) ? sel.delete(value) : sel.add(value);
+  update();
+}
+function filterChip(className, key, value, text) {
+  const chip = el("button", { type: "button", className, textContent: text, title: `Filter by ${key}: ${value}` });
+  chip.setAttribute("aria-pressed", state.sel[key].has(value));
+  chip.addEventListener("click", () => toggle(key, value));
+  return chip;
+}
+
+const openCards = new Set();   // names of cards whose details are expanded; survives re-rendering
+// Long author lists are cut after the first few names; the full list is in the tooltip.
+const AUTHORS_SHOWN = 6;
+function renderAuthors(m) {
+  const all = m.authors.join(", ");
+  if (m.authors.length <= AUTHORS_SHOWN + 2) return el("p", { className: "authors", textContent: all });
+  return el("p", { className: "authors", title: all, textContent: m.authors.slice(0, AUTHORS_SHOWN).join(", ") + `, et al. (${m.authors.length} authors)` });
+}
+
+function renderModel(m) {
+  const meta = el("div", { className: "meta" }, [
+    el("span", { className: "venue " + m.type, textContent: `${m.venue} ${m.year}` }),
+    el("span", { className: "kind", textContent: TYPE_LABELS[m.type] }),
+    filterChip("cat", "category", m.category, m.category),
+  ]);
+  const covers = el("div", { className: "covers" }, [
+    ...m.parts.map((v) => filterChip("part", "part", v, partLabel(v))),
+    el("span", { className: "sep" }),
+    ...m.components.map((v) => filterChip("comp " + v, "component", v, cap(v))),
+  ]);
+
+  const specs = Object.keys(SPECS).filter((k) => m.specs[k]);
+
+  const links = Object.keys(LINK_LABELS).filter((k) => m.links[k]).map((k) =>
+    el("a", { href: m.links[k], textContent: LINK_LABELS[k], target: "_blank", rel: "noopener" }));
+
+  const item = el("li", { className: "model" });
+  if (m.image) {
+    item.append(el("a", { className: "figure", href: m.image, target: "_blank", rel: "noopener" }, [
+      el("img", { src: m.image, alt: `Figure from the ${m.name} paper`, loading: "lazy" }),
+    ]));
+  }
+  item.append(meta, el("h3", { textContent: m.name }), el("p", { className: "title", textContent: m.title }), renderAuthors(m), covers);
+
+  if (specs.length) {
+    const info = el("details", { className: "info", open: openCards.has(m.name) }, [
+      el("summary", { textContent: "Details" }),
+      el("div", { className: "specs" }, specs.map((k) =>
+        el("span", { className: "spec" }, [el("b", { textContent: m.specs[k] }), " ", el("span", { textContent: SPECS[k] })]))),
+    ]);
+    info.addEventListener("toggle", () => { info.open ? openCards.add(m.name) : openCards.delete(m.name); });
+    item.append(info);
+  }
+  item.append(el("div", { className: "links" }, [...links, bibButton(m)]));
+  return item;
+}
+
+// Grouped by category, as in the README; inside a category the oldest model comes first.
+function renderList() {
+  const shown = MODELS.filter((m) => matches(m));
+  const root = $("list");
+  root.replaceChildren();
+  for (const [category, [heading, description]] of Object.entries(CATEGORIES)) {
+    const models = shown.filter((m) => m.category === category);
+    if (!models.length) continue;
+    root.append(
+      el("h2", {}, [heading, el("small", { textContent: models.length === 1 ? "1 model" : `${models.length} models` })]),
+      el("p", { className: "section-desc", textContent: description }),
+      el("ul", { className: "models" }, models.map(renderModel)),
+    );
+  }
+  if (!shown.length) root.append(el("p", { className: "none", textContent: "No models match these filters." }));
+  $("status").textContent = shown.length === MODELS.length
+    ? `${MODELS.length} models`
+    : `${shown.length} of ${MODELS.length} models`;
+}
+
+// Filters are mirrored in the URL hash so a filtered view can be shared.
+function writeHash() {
+  const params = new URLSearchParams();
+  if (state.q.trim()) params.set("q", state.q.trim());
+  for (const f of FACETS) if (state.sel[f.key].size) params.set(f.key, [...state.sel[f.key]].join("|"));
+  const hash = params.toString();
+  history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
+}
+function readHash() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  state.q = params.get("q") || "";
+  for (const f of FACETS) state.sel[f.key] = new Set((params.get(f.key) || "").split("|").filter(Boolean));
+  $("q").value = state.q;
+}
+
+function update(fromHash) {
+  if (!fromHash) writeHash();
+  $("clear").hidden = !state.q.trim() && FACETS.every((f) => !state.sel[f.key].size);
+  renderFacets();
+  renderList();
+}
+
+$("q").addEventListener("input", (e) => { state.q = e.target.value; update(); });
+$("clear").addEventListener("click", () => {
+  state.q = "";
+  $("q").value = "";
+  FACETS.forEach((f) => state.sel[f.key].clear());
+  update();
+});
+window.addEventListener("hashchange", () => { readHash(); update(true); });
+
+readHash();
+update(true);
+
+// Theme toggle: flips relative to whatever is currently shown; the choice is remembered per browser.
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => document.documentElement.dataset.theme === "dark"
+  || (!document.documentElement.dataset.theme && systemDark.matches);
+$("theme").addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch {}
+});
+
+// Back-to-top button: appears once the hero has scrolled out of view.
+{
+  const totop = $("totop");
+  const hero = document.querySelector(".hero");
+  const update = () => totop.toggleAttribute("data-show", scrollY > hero.offsetHeight);
+  addEventListener("scroll", update, { passive: true });
+  update();
+  totop.addEventListener("click", () => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    $("q").focus({ preventScroll: true });
+  });
+}
+</script>
+</body>
+</html>
