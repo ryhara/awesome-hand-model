@@ -356,6 +356,7 @@
   parts: [hand, arm, body, face]
   components: [joint, mesh]
   specs: {vertices: "13,718 (default, quads; 10,475 SMPL-X / 1,229 coarse topologies)", faces: "13,710 quads", joints: "163 bones (MakeHuman rig); 104 (compact default rig, from README)", shape: "6 phenotype (gender, age, height, weight, muscle, proportions) + local shape changes", pose: "per-bone rotation (FK + LBS)"}
+  doi: 10.1007/978-3-032-37314-4_10
   project: http://anny-demo.europe.naverlabs.com/
   arxiv: 2511.03589
   code: https://github.com/naver/anny

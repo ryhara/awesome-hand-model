@@ -71,7 +71,7 @@ A curated list of **3D hand models**: parametric meshes, anatomical (bone / musc
 
 - **Anny** · `ECCV 2026` · Human Mesh Modeling for Anny Body  
   Romain Brégier, Guénolé Fiche, Laura Bravo-Sánchez, Thomas Lucas, Matthieu Armando, Philippe Weinzaepfel, Grégory Rogez, Fabien Baradel  
-  [[Project]](http://anny-demo.europe.naverlabs.com/) [[arXiv]](https://arxiv.org/abs/2511.03589) [[Code]](https://github.com/naver/anny) · Parts: `hand` `arm` `body` `face` · Components: `joint` `mesh`
+  [[DOI]](https://doi.org/10.1007/978-3-032-37314-4_10) [[Project]](http://anny-demo.europe.naverlabs.com/) [[arXiv]](https://arxiv.org/abs/2511.03589) [[Code]](https://github.com/naver/anny) · Parts: `hand` `arm` `body` `face` · Components: `joint` `mesh`
 
 ### Neural mesh models
 
