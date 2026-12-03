@@ -344,3 +344,19 @@
   arxiv: 2603.16858
   code: https://github.com/NVlabs/SOMA-X
   tags: [whole-body, model conversion]
+
+- name: Anny
+  image: assets/anny.jpg
+  title: Human Mesh Modeling for Anny Body
+  authors: [Romain Brégier, Guénolé Fiche, Laura Bravo-Sánchez, Thomas Lucas, Matthieu Armando, Philippe Weinzaepfel, Grégory Rogez, Fabien Baradel]
+  venue: ECCV
+  year: 2026
+  type: conference
+  category: mesh
+  parts: [hand, arm, body, face]
+  components: [joint, mesh]
+  specs: {vertices: "13,718 (default, quads; 10,475 SMPL-X / 1,229 coarse topologies)", faces: "13,710 quads", joints: "163 bones (MakeHuman rig); 104 (compact default rig, from README)", shape: "6 phenotype (gender, age, height, weight, muscle, proportions) + local shape changes", pose: "per-bone rotation (FK + LBS)"}
+  project: http://anny-demo.europe.naverlabs.com/
+  arxiv: 2511.03589
+  code: https://github.com/naver/anny
+  tags: [whole-body, all ages, MakeHuman, scan-free, Apache 2.0]

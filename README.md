@@ -7,7 +7,7 @@ A curated list of **3D hand models**: parametric meshes, anatomical (bone / musc
 
 **Searchable version (filter by category, part, component, year, venue, tag): https://ryhara.github.io/awesome-hand-model/**
 
-19 models · [Parametric mesh models](#parametric-mesh-models) (14) · [Neural mesh models](#neural-mesh-models) (2) · [Neural implicit models](#neural-implicit-models) (3)
+20 models · [Parametric mesh models](#parametric-mesh-models) (15) · [Neural mesh models](#neural-mesh-models) (2) · [Neural implicit models](#neural-implicit-models) (3)
 
 ## Models
 
@@ -68,6 +68,10 @@ A curated list of **3D hand models**: parametric meshes, anatomical (bone / musc
 - **SOMA-X / SOMA-Hand** · `arXiv 2026` · SOMA: Unifying Parametric Human Body Models  
   Jun Saito, Jiefeng Li, Michael de Ruyter, Miguel Guerrero, Edy Lim, Ehsan Hassani, Roger Blanco Ribera, Hyejin Moon, Magdalena Dadela, Marco Di Lucca, Qiao Wang, Xueting Li, Jan Kautz, Simon Yuen, Umar Iqbal  
   [[Project]](https://nvlabs.github.io/SOMA-X/stable/) [[arXiv]](https://arxiv.org/abs/2603.16858) [[Code]](https://github.com/NVlabs/SOMA-X) · Parts: `hand` `arm` `body` · Components: `joint` `mesh`
+
+- **Anny** · `ECCV 2026` · Human Mesh Modeling for Anny Body  
+  Romain Brégier, Guénolé Fiche, Laura Bravo-Sánchez, Thomas Lucas, Matthieu Armando, Philippe Weinzaepfel, Grégory Rogez, Fabien Baradel  
+  [[Project]](http://anny-demo.europe.naverlabs.com/) [[arXiv]](https://arxiv.org/abs/2511.03589) [[Code]](https://github.com/naver/anny) · Parts: `hand` `arm` `body` `face` · Components: `joint` `mesh`
 
 ### Neural mesh models
 
