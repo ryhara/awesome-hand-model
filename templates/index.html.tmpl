@@ -170,6 +170,11 @@
   .venue.journal { color: var(--journal); }
   .venue.workshop { color: var(--workshop); }
   .kind { color: var(--muted); }
+  /* Live counts (GitHub stars, citations), pushed to the right end of the meta row. */
+  .stats { display: inline-flex; gap: 10px; margin-left: auto; }
+  .stat { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); text-decoration: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat:hover { color: var(--accent); }
+  .stat svg { width: 13px; height: 13px; flex: none; }
   /* Chips on a card:
      category  = filled accent pill           part = filled neutral pill
      component = outlined pill, one hue each  #tag = plain muted hashtag
@@ -280,6 +285,7 @@
 
   <footer>
     <p class="disclaimer"><strong>Disclaimer.</strong> Entries (including specs) and the generated BibTeX are maintained by hand and may contain errors. Before citing a paper or using a model, always verify the details against the official source (DOI page, arXiv, and the model's own license). The maintainers accept no responsibility for any mistakes in this list or for any consequences of relying on it.</p>
+    <p>GitHub stars and citation counts (from <a href="https://www.semanticscholar.org/">Semantic Scholar</a>) are fetched by your browser and refreshed at most once a day; reload the page to update them now.</p>
     <p>Card images are figures taken from the papers of the respective models and remain the property of their authors / publishers. To have one removed, please <a href="__REPO_URL__/issues">open an issue</a>.</p>
     <p>Missing or wrong entry? Edit <a href="__REPO_URL__/blob/main/data/models.yaml"><code>data/models.yaml</code></a> and open a pull request.</p>
   </footer>
@@ -466,6 +472,110 @@ function filterChip(className, key, value, text) {
   return chip;
 }
 
+// ---- Live counts: GitHub stars and Semantic Scholar citation counts --------------------------
+// Fetched in the browser and cached in localStorage for a day; a reload of the page fetches them again.
+const STATS_KEY = "stats-v1";
+const STATS_TTL = 24 * 60 * 60 * 1000;
+const S2_BATCH = "https://api.semanticscholar.org/graph/v1/paper/batch?fields=citationCount,url";
+
+// Only links to a repository root count: a subfolder of a monorepo would show the monorepo's stars.
+const repoOf = (m) => (m.links.code || "").match(/^https?:\/\/github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i)?.[1];
+function paperIds(m) {
+  const ids = [];
+  const doi = (m.links.doi || "").match(/doi\.org\/(.+)$/)?.[1];
+  const arxiv = (m.links.arxiv || "").match(/arxiv\.org\/(?:abs|pdf)\/([^\s?#]+?)(?:v\d+)?(?:\.pdf)?$/)?.[1];
+  if (doi) ids.push("DOI:" + decodeURIComponent(doi));
+  if (arxiv) ids.push("ARXIV:" + arxiv);
+  return ids;
+}
+// What a fetch asks for; when the model list changes, the cache no longer matches and is refreshed.
+const statsQuery = () => JSON.stringify(MODELS.map((m) => [m.name, repoOf(m) || "", ...paperIds(m)]));
+
+// Each source keeps its own fetch time, so one that failed is retried on the next visit.
+let stats = { query: "", starsTime: 0, citesTime: 0, stars: {}, cites: {} };
+try { stats = { ...stats, ...JSON.parse(localStorage.getItem(STATS_KEY) || "{}") }; } catch {}
+
+// The keyless Semantic Scholar API shares one rate limit across all users and often answers 429
+// (without CORS headers, so the browser reports it as a network error): retry with a backoff.
+async function fetchRetry(url, init, tries = 4) {
+  for (let i = 0; ; i++) {
+    try {
+      const res = await fetch(url, init);
+      if (res.ok || i === tries - 1 || (res.status !== 429 && res.status < 500)) return res;
+    } catch (e) {
+      if (i === tries - 1) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 1500 * 2 ** i + Math.random() * 1000));
+  }
+}
+
+async function fetchStars() {
+  const repos = [...new Set(MODELS.map(repoOf).filter(Boolean))];
+  const stars = {};
+  const results = await Promise.allSettled(repos.map(async (repo) => {
+    const res = await fetch(`https://api.github.com/repos/${repo}`);
+    if (!res.ok) throw new Error(`GitHub ${res.status}`);
+    stars[repo.toLowerCase()] = (await res.json()).stargazers_count;
+  }));
+  return { stars, ok: results.some((r) => r.status === "fulfilled") };
+}
+
+async function fetchCites() {
+  const asked = MODELS.flatMap((m) => paperIds(m).map((id) => [m.name, id]));
+  if (!asked.length) return { cites: {}, ok: true };
+  // text/plain keeps this a simple request (no CORS preflight); the API reads the body as JSON.
+  const res = await fetchRetry(S2_BATCH, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ ids: asked.map(([, id]) => id) }) });
+  if (!res.ok) throw new Error(`Semantic Scholar ${res.status}`);
+  const cites = {};
+  (await res.json()).forEach((p, i) => {
+    if (!p || typeof p.citationCount !== "number") return;
+    // DOI and arXiv may resolve to separate records; keep the larger count.
+    const name = asked[i][0];
+    if (!cites[name] || p.citationCount > cites[name].n) cites[name] = { n: p.citationCount, url: p.url };
+  });
+  return { cites, ok: true };
+}
+
+// force: refetch even if the cached values are fresh (page reload). A source that fails keeps its
+// previous values and stays stale, so it is tried again on the next visit.
+async function refreshStats(force) {
+  const now = Date.now();
+  const changed = stats.query !== statsQuery();
+  const stale = (time) => force || changed || now - time > STATS_TTL;
+  let failed = false;
+  const jobs = [];
+  if (stale(stats.starsTime)) jobs.push(fetchStars().then((r) => {
+    if (r.ok) Object.assign(stats, { stars: r.stars, starsTime: now }); else failed = true;
+  }));
+  if (stale(stats.citesTime)) jobs.push(fetchCites().then((r) => {
+    Object.assign(stats, { cites: r.cites, citesTime: now });
+  }));
+  if (!jobs.length) return;
+  failed = (await Promise.allSettled(jobs)).some((r) => r.status === "rejected") || failed;
+  // The model list counts as fetched only once every source has been fetched for it.
+  if (!failed) stats.query = statsQuery();
+  try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
+  renderList();
+}
+
+const STAR_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+const QUOTE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11.5C4 7.4 6.4 5 10 4.5v3c-1.8.4-2.8 1.6-3 3.5H10v8H4zM14 11.5c0-4.1 2.4-6.5 6-7v3c-1.8.4-2.8 1.6-3 3.5h3v8h-6z"/></svg>';
+function statLink(href, icon, value, title) {
+  const a = el("a", { className: "stat", href, target: "_blank", rel: "noopener", title });
+  a.innerHTML = icon;
+  a.append(value.toLocaleString("en"));
+  return a;
+}
+function renderStats(m) {
+  const out = [];
+  const repo = repoOf(m);
+  const stars = repo && stats.stars[repo.toLowerCase()];
+  if (typeof stars === "number") out.push(statLink(m.links.code, STAR_ICON, stars, `${stars.toLocaleString("en")} GitHub stars`));
+  const cite = stats.cites[m.name];
+  if (cite) out.push(statLink(cite.url, QUOTE_ICON, cite.n, `Cited by ${cite.n.toLocaleString("en")} (Semantic Scholar)`));
+  return out;
+}
+
 const openCards = new Set();   // names of cards whose details are expanded; survives re-rendering
 // Long author lists are cut after the first few names; the full list is in the tooltip.
 const AUTHORS_SHOWN = 6;
@@ -481,6 +591,8 @@ function renderModel(m) {
     el("span", { className: "kind", textContent: TYPE_LABELS[m.type] }),
     filterChip("cat", "category", m.category, m.category),
   ]);
+  const statLinks = renderStats(m);
+  if (statLinks.length) meta.append(el("span", { className: "stats" }, statLinks));
   const covers = el("div", { className: "covers" }, [
     ...m.parts.map((v) => filterChip("part", "part", v, partLabel(v))),
     el("span", { className: "sep" }),
@@ -566,6 +678,8 @@ window.addEventListener("hashchange", () => { readHash(); update(true); });
 
 readHash();
 update(true);
+
+refreshStats(performance.getEntriesByType("navigation")[0]?.type === "reload");
 
 // Theme toggle: flips relative to whatever is currently shown; the choice is remembered per browser.
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
