@@ -7,7 +7,7 @@ A curated list of **3D hand models**: parametric meshes, anatomical (bone / musc
 
 **Searchable version (filter by category, part, component, year, venue, tag): https://ryhara.github.io/awesome-hand-model/**
 
-20 models · [Parametric mesh models](#parametric-mesh-models) (15) · [Neural mesh models](#neural-mesh-models) (2) · [Neural implicit models](#neural-implicit-models) (3)
+21 models · [Parametric mesh models](#parametric-mesh-models) (16) · [Neural mesh models](#neural-mesh-models) (2) · [Neural implicit models](#neural-implicit-models) (3)
 
 ## Models
 
@@ -72,6 +72,10 @@ A curated list of **3D hand models**: parametric meshes, anatomical (bone / musc
 - **Anny** · `ECCV 2026` · Human Mesh Modeling for Anny Body  
   Romain Brégier, Guénolé Fiche, Laura Bravo-Sánchez, Thomas Lucas, Matthieu Armando, Philippe Weinzaepfel, Grégory Rogez, Fabien Baradel  
   [[DOI]](https://doi.org/10.1007/978-3-032-37314-4_10) [[Project]](http://anny-demo.europe.naverlabs.com/) [[arXiv]](https://arxiv.org/abs/2511.03589) [[Code]](https://github.com/naver/anny) · Parts: `hand` `arm` `body` `face` · Components: `joint` `mesh`
+
+- **GNM Body** · `arXiv 2026` · GNM Head: A Generative aNthropometric Model of the human head  
+  Stylianos Ploumpis, Jan Bednarik, Gaspard Zoss, Ruslan Guseinov, Luca Prasso, Prashanth Chandran, Oliver Boyne, Vasileios Choutas, Timo Bolkart, Daoye Wang, Menglei Chai, Di Qiu, Sebastian Winberg, Gilles Rainer, Lewis Bridgeman, Leonhard Helminger, Edo Collins, Delio Vicini, Jérémy Riviere, Yannick Boetzel, Alexander Koumis, Stylianos Moschoglou, Jay Busch, Cynthia Herrera, Jacob Still, Scott Ysebert, Peter Lincoln, Sergio Orts Escolano, Christoph Rhemann, Erroll Wood, Thabo Beeler, Stefanos Zafeiriou  
+  [[Project]](https://google.github.io/GNM/body/index.html) [[arXiv]](https://arxiv.org/abs/2607.23687) [[Code]](https://github.com/google/GNM) · Parts: `hand` `arm` `body` `face` · Components: `joint` `mesh`
 
 ### Neural mesh models
 

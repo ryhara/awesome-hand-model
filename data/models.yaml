@@ -361,3 +361,19 @@
   arxiv: 2511.03589
   code: https://github.com/naver/anny
   tags: [whole-body, all ages, MakeHuman, scan-free, Apache 2.0]
+
+- name: GNM Body
+  image: assets/gnm.jpg
+  title: "GNM Head: A Generative aNthropometric Model of the human head"
+  authors: [Stylianos Ploumpis, Jan Bednarik, Gaspard Zoss, Ruslan Guseinov, Luca Prasso, Prashanth Chandran, Oliver Boyne, Vasileios Choutas, Timo Bolkart, Daoye Wang, Menglei Chai, Di Qiu, Sebastian Winberg, Gilles Rainer, Lewis Bridgeman, Leonhard Helminger, Edo Collins, Delio Vicini, Jérémy Riviere, Yannick Boetzel, Alexander Koumis, Stylianos Moschoglou, Jay Busch, Cynthia Herrera, Jacob Still, Scott Ysebert, Peter Lincoln, Sergio Orts Escolano, Christoph Rhemann, Erroll Wood, Thabo Beeler, Stefanos Zafeiriou]
+  venue: arXiv
+  year: 2026
+  type: tech report
+  category: mesh
+  parts: [hand, arm, body, face]
+  components: [joint, mesh]
+  specs: {vertices: "37,105 (unified body / head / hands; 6,664 in the hand identity region, from README)", faces: "37,000 quads / 74,000 triangles", joints: "64 control joints (20 per hand, 4 per finger) + 24 twist helpers (from README)", shape: "352 identity (61 skeletal + 100 body + 100 face + 80 teeth + 8 hand + 3 eyes) + 383 expression", pose: "195 DoF (64 x 3 rotations + 3 translation)"}
+  project: https://google.github.io/GNM/body/index.html
+  arxiv: 2607.23687
+  code: https://github.com/google/GNM
+  tags: [whole-body, preview release, decoupled skeleton, no pose correctives, Apache 2.0]
