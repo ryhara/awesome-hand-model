@@ -28,7 +28,7 @@
 #     tags: [PCA shape]                 # optional, free-form keywords
 #     image: assets/mano.jpg            # optional, card image on the web page: a file under assets/ or a URL
 #
-# The README groups models by category; within a category they are sorted by year (oldest first),
+# The README groups models by category; within a category they are sorted by year (newest first),
 # keeping the order in this file within a year.
 
 # ---------------------------------------------------------------- neural mesh models

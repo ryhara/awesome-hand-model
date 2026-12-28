@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from data/models.yaml by scripts/build.py — do not edit by hand. -->
+<!-- AUTO-GENERATED from data/models.yaml and data/libraries.yaml by scripts/build.py — do not edit by hand. -->
 <!-- To change the text around the list, edit templates/README.md.tmpl. -->
 
 # Awesome Hand Model [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
@@ -13,7 +13,7 @@ A curated list of **3D hand models**: parametric meshes, anatomical (bone / musc
 
 {{MODELS}}
 
-## Disclaimer
+{{LIBRARIES}}## Disclaimer
 
 The entries in this list (titles, authors, venues, years, links and specs) are maintained by hand and may contain errors or be out of date. **Before citing a paper or using a model, always verify the details against the official source** (the publisher's DOI page, the arXiv page, and the model's own license). The maintainers accept no responsibility for any mistakes in this repository or for any consequences of relying on it.
 
@@ -23,7 +23,9 @@ The images on the [web page]({{SITE_URL}}) are figures taken from the papers of 
 
 Additions and corrections are welcome — open an issue or a pull request.
 
-All models live in [`data/models.yaml`]({{REPO_URL}}/blob/main/data/models.yaml). `README.md` and the [web page]({{SITE_URL}}) are generated from it by GitHub Actions, so **edit only the YAML file**:
+All models live in [`data/models.yaml`]({{REPO_URL}}/blob/main/data/models.yaml) and all libraries in [`data/libraries.yaml`]({{REPO_URL}}/blob/main/data/libraries.yaml). `README.md` and the [web page]({{SITE_URL}}) are generated from them by GitHub Actions, so **edit only the YAML files**.
+
+A model:
 
 ```yaml
 - name: MANO                  # short model name
@@ -42,6 +44,21 @@ All models live in [`data/models.yaml`]({{REPO_URL}}/blob/main/data/models.yaml)
   code: https://...           # optional
   tags: [MANO-compatible]     # optional free-form keywords
   image: assets/mano.jpg      # optional card image for the web page
+```
+
+A library (software for working with the models: a loader, differentiable layer, converter or viewer):
+
+```yaml
+- name: manopth               # library name
+  year: 2019                  # year it was first published
+  description: One sentence on what it does.
+  code: https://github.com/...   # repository URL
+  models: [MANO]              # models it can load
+  frameworks: [PyTorch]       # PyTorch, NumPy, JAX, ...
+  license: GPL-3.0            # license of the code (SPDX id or a short description)
+  docs: https://...           # optional
+  pypi: package-name          # optional (PyPI package name or URL)
+  tags: [differentiable layer]   # optional search keywords (not displayed)
 ```
 
 To preview locally:

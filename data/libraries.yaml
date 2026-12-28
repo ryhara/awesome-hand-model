@@ -1,0 +1,66 @@
+# Software libraries for working with the models in data/models.yaml: loaders, differentiable
+# layers, converters and viewers that are not tied to one paper's model release.
+# README.md and the web page are generated from this file by scripts/build.py.
+#
+# Entry format:
+#
+#   - name: manopth                     # required, library name (shown as the heading)
+#     year: 2019                        # required, year the library was first published (repository created)
+#     description: One sentence.        # required, what the library does
+#     code: https://github.com/...      # required, repository URL
+#     models: [MANO]                    # required, models the library can load (names as in models.yaml where listed)
+#     frameworks: [PyTorch]             # required, what it runs on (PyTorch, NumPy, JAX, ...)
+#     license: GPL-3.0                  # required, license of the code (SPDX id, or a short description)
+#     docs: https://...                 # optional, documentation / project page URL
+#     pypi: smplx                       # optional, PyPI package name or full URL
+#     tags: [differentiable layer]      # optional, free-form keywords (searchable on the web page, not displayed)
+#     image: assets/xxx.jpg             # optional, card image on the web page: a file under assets/ or a URL
+#
+# The license is that of the library's code; the model files have their own licenses.
+# Libraries are sorted by year (newest first), keeping the order in this file within a year.
+
+- name: hand2hand
+  year: 2026
+  description: >-
+    A unified toolkit for loading, visualizing and converting parametric hand models
+    (including body and face models): one interface for every model, a viewer, and
+    conversion between any two models that share a part.
+  code: https://github.com/ryhara/hand2hand
+  models: [MANO, HTML, DART, UmeTrack, NIMBLE, PIANO, UHM, FARM, SOMA-X, Anny, GNM, SMPL, SMPL+H, SMPL-X, MHR]
+  frameworks: [NumPy, PyTorch]
+  license: Apache-2.0
+  tags: [loader, viewer, model conversion]
+
+- name: smplx
+  year: 2019
+  description: >-
+    The official PyTorch loader for the SMPL family: SMPL, SMPL+H, SMPL-X, MANO and FLAME
+    as differentiable layers, with code to transfer parameters between the body models.
+  code: https://github.com/vchoutas/smplx
+  models: [SMPL, SMPL+H, SMPL-X, MANO, FLAME]
+  frameworks: [PyTorch]
+  license: Non-commercial research
+  pypi: smplx
+  tags: [official, differentiable layer, model conversion]
+
+- name: manopth
+  year: 2019
+  description: >-
+    MANO as a differentiable PyTorch layer that maps batched pose and shape parameters
+    to hand joints and vertices; a port of the original chumpy implementation.
+  code: https://github.com/hassony2/manopth
+  models: [MANO]
+  frameworks: [PyTorch]
+  license: GPL-3.0
+  tags: [differentiable layer]
+
+- name: manotorch
+  year: 2021
+  description: >-
+    A MANO layer for PyTorch, modified from manopth and compatible with it, that adds an
+    anatomically consistent basis, an anatomy loss, hand composition and anchor interpolation.
+  code: https://github.com/lixiny/manotorch
+  models: [MANO]
+  frameworks: [PyTorch]
+  license: Apache-2.0
+  tags: [differentiable layer, anatomy]

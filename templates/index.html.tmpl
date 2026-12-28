@@ -242,6 +242,16 @@
   .bib:hover { background: var(--accent-soft); }
   .bib svg { width: 13px; height: 13px; flex: none; }
   .bib[data-done] { color: var(--on-accent); background: var(--accent); border-style: solid; }
+  /* Library cards: same box as a model card, with the year where a model has its venue;
+     models, frameworks and license follow the description as labelled rows. */
+  .lib .venue { color: var(--accent); }
+  .supports + .supports { margin-top: 6px; }
+  .supports .spec { font-size: 0.82rem; }
+  .supports .license { font-size: 0.86rem; }
+  .desc { margin: 4px 0 0; font-size: 0.92rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .supports { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin: 10px 0 0; }
+  .supports-label { margin-right: 2px; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .supports .part { cursor: pointer; }
   .none { margin: 32px 0; text-align: center; color: var(--muted); }
 
   footer { margin: 40px 0 32px; color: var(--muted); font-size: 0.88rem; }
@@ -264,7 +274,7 @@
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
       <h1>Awesome Hand Model</h1>
-      <p class="lead">3D hand models: parametric meshes, anatomical bone and muscle models, texture models, and neural / implicit representations — plus the arm, body and face models that go with them. <a href="__REPO_URL__">View on GitHub</a></p>
+      <p class="lead">3D hand models: parametric meshes, anatomical bone and muscle models, texture models, and neural / implicit representations — plus the arm, body and face models that go with them, and the <a id="tolibs" href="#libraries">libraries</a> for using them. <a href="__REPO_URL__">View on GitHub</a></p>
     </header>
   </div>
   <div class="hero-rule"></div>
@@ -273,7 +283,7 @@
 
   <section class="filters" aria-label="Filters">
     <div class="search">
-      <input id="q" type="search" placeholder="Search model, title, author, part, component, tag…" aria-label="Search models" autocomplete="off">
+      <input id="q" type="search" placeholder="Search model, library, title, author, part, component, tag…" aria-label="Search models and libraries" autocomplete="off">
       <button id="clear" class="clear" type="button" hidden>Clear filters</button>
     </div>
     <div id="facets"></div>
@@ -287,7 +297,7 @@
     <p class="disclaimer"><strong>Disclaimer.</strong> Entries (including specs) and the generated BibTeX are maintained by hand and may contain errors. Before citing a paper or using a model, always verify the details against the official source (DOI page, arXiv, and the model's own license). The maintainers accept no responsibility for any mistakes in this list or for any consequences of relying on it.</p>
     <p>GitHub stars and citation counts (from <a href="https://www.semanticscholar.org/">Semantic Scholar</a>) are fetched by your browser and refreshed at most once a day; reload the page to update them now.</p>
     <p>Card images are figures taken from the papers of the respective models and remain the property of their authors / publishers. To have one removed, please <a href="__REPO_URL__/issues">open an issue</a>.</p>
-    <p>Missing or wrong entry? Edit <a href="__REPO_URL__/blob/main/data/models.yaml"><code>data/models.yaml</code></a> and open a pull request.</p>
+    <p>Missing or wrong entry? Edit <a href="__REPO_URL__/blob/main/data/models.yaml"><code>data/models.yaml</code></a> (models) or <a href="__REPO_URL__/blob/main/data/libraries.yaml"><code>data/libraries.yaml</code></a> (libraries) and open a pull request.</p>
   </footer>
 </div>
 
@@ -297,12 +307,15 @@
 
 <script>
 const MODELS = __MODELS__;
+const LIBRARIES = __LIBRARIES__;
 const LINK_LABELS = __LINK_LABELS__;
+const LIB_LINK_LABELS = __LIB_LINK_LABELS__;
+const LIB_SECTION = __LIB_SECTION__;   // [section heading, description]
 const CATEGORIES = __CATEGORIES__;   // key -> [section heading, description]
 const PARTS = __PARTS__;             // key -> description
 const COMPONENTS = __COMPONENTS__;   // key -> description
 const SPECS = __SPECS__;             // key -> label
-const TYPE_LABELS = { conference: "Conference", journal: "Journal", workshop: "Workshop", preprint: "Preprint", "tech report": "Tech report" };
+const TYPE_LABELS = { conference: "Conference", journal: "Journal", workshop: "Workshop", preprint: "Preprint", "tech report": "Tech report", library: "Library" };
 
 const PART_EMOJI = { hand: "✋", arm: "💪", body: "🧍", face: "🙂" };
 const cap = (v) => v.charAt(0).toUpperCase() + v.slice(1);
@@ -316,7 +329,8 @@ const FACETS = [
   { key: "component", name: "Component", values: (m) => m.components, sort: inOrder(COMPONENTS), label: cap, title: (v) => COMPONENTS[v], all: true },
   // Secondary facets, folded into "Options".
   { key: "year", name: "Year", values: (m) => [String(m.year)], sort: () => (a, b) => b - a, option: true },
-  { key: "type", name: "Type", values: (m) => [m.type], label: (v) => TYPE_LABELS[v], sort: inOrder(TYPE_LABELS), option: true },
+  // Libraries count as one more type, so "Library" shows them alone and a publication type hides them.
+  { key: "type", name: "Type", values: (m) => [m.type], label: (v) => TYPE_LABELS[v], sort: inOrder(TYPE_LABELS), option: true, libs: true },
   { key: "venue", name: "Venue", values: (m) => [m.venue], sort: byCountThenName, option: true },
   { key: "tag", name: "Tag", values: (m) => m.tags, sort: byCountThenName, option: true },
   { key: "link", name: "Has", values: (m) => Object.keys(m.links), label: (v) => LINK_LABELS[v], sort: inOrder(LINK_LABELS), all: true, option: true },
@@ -327,6 +341,11 @@ const state = { q: "", sel: Object.fromEntries(FACETS.map((f) => [f.key, new Set
 MODELS.forEach((m) => {
   m.text = [m.name, m.title, m.authors.join(" "), m.venue, m.year, TYPE_LABELS[m.type], m.category, m.parts.join(" "),
     m.components.join(" "), m.tags.join(" ")].join(" ").toLowerCase();
+});
+
+LIBRARIES.forEach((l) => {
+  l.type = "library";
+  l.text = [l.name, l.year, l.description, l.models.join(" "), l.frameworks.join(" "), l.license, l.tags.join(" "), "library"].join(" ").toLowerCase();
 });
 
 const $ = (id) => document.getElementById(id);
@@ -344,10 +363,13 @@ function matchesFacet(m, f) {
   const values = f.values(m);
   return f.all ? [...sel].every((v) => values.includes(v)) : values.some((v) => sel.has(v));
 }
+const searchTerms = () => state.q.toLowerCase().split(/\s+/).filter(Boolean);
 function matches(m, except) {
-  const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-  return terms.every((t) => m.text.includes(t)) && FACETS.every((f) => f === except || matchesFacet(m, f));
+  return searchTerms().every((t) => m.text.includes(t)) && FACETS.every((f) => f === except || matchesFacet(m, f));
 }
+// Libraries have none of the model facets, so they answer to the search box and to Type only.
+const TYPE_FACET = FACETS.find((f) => f.key === "type");
+const matchesLibrary = (l, except) => searchTerms().every((t) => l.text.includes(t)) && (except === TYPE_FACET || matchesFacet(l, TYPE_FACET));
 
 let optionsOpen = false;   // survives re-rendering of the facets
 function renderFacets() {
@@ -360,12 +382,14 @@ function renderFacets() {
   options.addEventListener("toggle", () => { optionsOpen = options.open; });
   for (const f of FACETS) {
     const total = {};
-    MODELS.forEach((m) => f.values(m).forEach((v) => (total[v] = (total[v] || 0) + 1)));
+    const items = f.libs ? [...MODELS, ...LIBRARIES] : MODELS;
+    items.forEach((m) => f.values(m).forEach((v) => (total[v] = (total[v] || 0) + 1)));
     const values = Object.keys(total).sort(f.sort(total));
     if (!values.length) continue;
 
     // Counts reflect the other active filters, so a chip shows what selecting it would add.
     const pool = MODELS.filter((m) => matches(m, f.all ? null : f));
+    if (f.libs) pool.push(...LIBRARIES.filter((l) => matchesLibrary(l, f)));
     const count = {};
     pool.forEach((m) => f.values(m).forEach((v) => (count[v] = (count[v] || 0) + 1)));
 
@@ -489,7 +513,7 @@ function paperIds(m) {
   return ids;
 }
 // What a fetch asks for; when the model list changes, the cache no longer matches and is refreshed.
-const statsQuery = () => JSON.stringify(MODELS.map((m) => [m.name, repoOf(m) || "", ...paperIds(m)]));
+const statsQuery = () => JSON.stringify([...MODELS.map((m) => [m.name, repoOf(m) || "", ...paperIds(m)]), ...LIBRARIES.map((l) => repoOf(l) || "")]);
 
 // Each source keeps its own fetch time, so one that failed is retried on the next visit.
 let stats = { query: "", starsTime: 0, citesTime: 0, stars: {}, cites: {} };
@@ -510,14 +534,15 @@ async function fetchRetry(url, init, tries = 4) {
 }
 
 async function fetchStars() {
-  const repos = [...new Set(MODELS.map(repoOf).filter(Boolean))];
+  const repos = [...new Set([...MODELS, ...LIBRARIES].map(repoOf).filter(Boolean))];
   const stars = {};
   const results = await Promise.allSettled(repos.map(async (repo) => {
     const res = await fetch(`https://api.github.com/repos/${repo}`);
     if (!res.ok) throw new Error(`GitHub ${res.status}`);
     stars[repo.toLowerCase()] = (await res.json()).stargazers_count;
   }));
-  return { stars, ok: results.some((r) => r.status === "fulfilled") };
+  // The keyless GitHub API allows 60 requests an hour per IP address, so some may be refused.
+  return { stars, ok: results.some((r) => r.status === "fulfilled"), complete: results.every((r) => r.status === "fulfilled") };
 }
 
 async function fetchCites() {
@@ -545,7 +570,9 @@ async function refreshStats(force) {
   let failed = false;
   const jobs = [];
   if (stale(stats.starsTime)) jobs.push(fetchStars().then((r) => {
-    if (r.ok) Object.assign(stats, { stars: r.stars, starsTime: now }); else failed = true;
+    // A repository whose request failed keeps its previous count, and the whole source stays stale.
+    if (r.ok) stats.stars = { ...stats.stars, ...r.stars };
+    if (r.complete) stats.starsTime = now; else failed = true;
   }));
   if (stale(stats.citesTime)) jobs.push(fetchCites().then((r) => {
     Object.assign(stats, { cites: r.cites, citesTime: now });
@@ -566,11 +593,13 @@ function statLink(href, icon, value, title) {
   a.append(value.toLocaleString("en"));
   return a;
 }
-function renderStats(m) {
-  const out = [];
+function renderStars(m) {
   const repo = repoOf(m);
   const stars = repo && stats.stars[repo.toLowerCase()];
-  if (typeof stars === "number") out.push(statLink(m.links.code, STAR_ICON, stars, `${stars.toLocaleString("en")} GitHub stars`));
+  return typeof stars === "number" ? [statLink(m.links.code, STAR_ICON, stars, `${stars.toLocaleString("en")} GitHub stars`)] : [];
+}
+function renderStats(m) {
+  const out = renderStars(m);
   const cite = stats.cites[m.name];
   if (cite) out.push(statLink(cite.url, QUOTE_ICON, cite.n, `Cited by ${cite.n.toLocaleString("en")} (Semantic Scholar)`));
   return out;
@@ -625,9 +654,48 @@ function renderModel(m) {
   return item;
 }
 
-// Grouped by category, as in the README; inside a category the oldest model comes first.
+// A library card: the year it was first published, the name, what it does, then the models it
+// loads, what it runs on and its license. A model name searches for it, which shows the model
+// and its libraries.
+function renderLibrary(l) {
+  const head = el("div", { className: "meta" }, [
+    el("span", { className: "venue", title: "Year the library was first published", textContent: l.year }),
+    el("span", { className: "kind", textContent: TYPE_LABELS.library }),
+  ]);
+  const stars = renderStars(l);
+  if (stars.length) head.append(el("span", { className: "stats" }, stars));
+
+  const row = (label, children) => el("div", { className: "supports" }, [el("span", { className: "supports-label", textContent: label }), ...children]);
+  const rows = [
+    row("Models", l.models.map((name) => {
+      const chip = el("button", { type: "button", className: "part", textContent: name, title: `Search for ${name}` });
+      chip.addEventListener("click", () => { state.q = name; $("q").value = name; update(); });
+      return chip;
+    })),
+    row("Framework", l.frameworks.map((name) => el("span", { className: "spec", textContent: name }))),
+    row("License", [el("span", { className: "license", title: "License of the code; the model files have their own licenses", textContent: l.license })]),
+  ];
+  const links = Object.keys(LIB_LINK_LABELS).filter((k) => l.links[k]).map((k) =>
+    el("a", { href: l.links[k], textContent: LIB_LINK_LABELS[k], target: "_blank", rel: "noopener" }));
+
+  const item = el("li", { className: "model lib" });
+  if (l.image) {
+    item.append(el("a", { className: "figure", href: l.image, target: "_blank", rel: "noopener" }, [
+      el("img", { src: l.image, alt: `Figure from the ${l.name} repository`, loading: "lazy" }),
+    ]));
+  }
+  item.append(head, el("h3", { textContent: l.name }), el("p", { className: "desc", textContent: l.description }), ...rows);
+  item.append(el("div", { className: "links" }, links));
+  return item;
+}
+
+const plural = (n, one) => `${n} ${n === 1 ? one : one === "library" ? "libraries" : one + "s"}`;
+
+// Grouped by category, as in the README; inside a category the newest model comes first.
+// The libraries follow the models as one more section.
 function renderList() {
   const shown = MODELS.filter((m) => matches(m));
+  const libs = LIBRARIES.filter((l) => matchesLibrary(l));
   const root = $("list");
   root.replaceChildren();
   for (const [category, [heading, description]] of Object.entries(CATEGORIES)) {
@@ -639,10 +707,16 @@ function renderList() {
       el("ul", { className: "models" }, models.map(renderModel)),
     );
   }
-  if (!shown.length) root.append(el("p", { className: "none", textContent: "No models match these filters." }));
-  $("status").textContent = shown.length === MODELS.length
-    ? `${MODELS.length} models`
-    : `${shown.length} of ${MODELS.length} models`;
+  if (!shown.length && !libs.length) root.append(el("p", { className: "none", textContent: "No models or libraries match these filters." }));
+  if (libs.length) {
+    root.append(
+      el("h2", { id: "libraries" }, [LIB_SECTION[0], el("small", { textContent: plural(libs.length, "library") })]),
+      el("p", { className: "section-desc", textContent: LIB_SECTION[1] }),
+      el("ul", { className: "models" }, libs.map(renderLibrary)),
+    );
+  }
+  const of = (n, all, one) => (n === all.length ? plural(n, one) : `${n} of ${plural(all.length, one)}`);
+  $("status").textContent = of(shown.length, MODELS, "model") + (LIBRARIES.length ? " · " + of(libs.length, LIBRARIES, "library") : "");
 }
 
 // Filters are mirrored in the URL hash so a filtered view can be shared.
@@ -678,6 +752,13 @@ window.addEventListener("hashchange", () => { readHash(); update(true); });
 
 readHash();
 update(true);
+
+// The URL hash holds the filters, so the "libraries" link scrolls by script instead of by anchor.
+$("tolibs").addEventListener("click", (e) => {
+  e.preventDefault();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("libraries")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+});
 
 refreshStats(performance.getEntriesByType("navigation")[0]?.type === "reload");
 
